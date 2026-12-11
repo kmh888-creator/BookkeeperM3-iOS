@@ -27,8 +27,16 @@ jobs:
           fi
           xcodebuild -version
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install tools
+        run: brew install xcodegen librsvg
+
+      - name: Generate asset catalog
+        run: |
+          mkdir -p Sources/Assets.xcassets/AppIcon.appiconset
+          rsvg-convert -w 1024 -h 1024 -o Sources/Assets.xcassets/AppIcon.appiconset/AppIcon.png AppIcon.svg
+          printf '%s' '{"info":{"author":"xcode","version":1}}' > Sources/Assets.xcassets/Contents.json
+          printf '%s' '{"images":[{"filename":"AppIcon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > Sources/Assets.xcassets/AppIcon.appiconset/Contents.json
+          ls -lh Sources/Assets.xcassets/AppIcon.appiconset/
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -52,6 +60,7 @@ jobs:
           cp -R build/BookkeeperM3.xcarchive/Products/Applications/BookkeeperM3.app build/Payload/
           cd build
           zip -qry BookkeeperM3-unsigned.ipa Payload
+          unzip -l BookkeeperM3-unsigned.ipa
           ls -lh BookkeeperM3-unsigned.ipa
 
       - name: Upload artifact
@@ -69,7 +78,9 @@ jobs:
             Material 3 风格记账本 iOS 版（SwiftUI / iOS 18）未签名 IPA。
 
             - 功能：记账（购买商品、购买人、账户、币种）、账单、统计、账户（银行卡 / 微信 / 支付宝 / 羊城通）
-            - 未签名，未内置任何描述文件，需用侧载工具重签后安装
+            - 未签名、未内置任何描述文件，需用侧载工具重签后安装
+
+            重签参考：`codesign -f -s "证书名" Payload/BookkeeperM3.app`，或直接拖进 AltStore / Sideloadly 等工具。
           files: build/BookkeeperM3-unsigned.ipa
           fail_on_unmatched_files: true
           draft: false
