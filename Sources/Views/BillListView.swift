@@ -62,14 +62,20 @@ struct EntryRow: View {
 
     private var account: Account? { store.account(by: entry.accountId) }
 
-    var body: some View {
-        let title = entry.product.isEmpty ? entry.category : entry.product
-        var subtitle: [String] = [entry.category]
-        if !entry.buyer.isEmpty { subtitle.append("购买人：\(entry.buyer)") }
-        subtitle.append(account?.displayName() ?? "现金")
-        if !entry.note.isEmpty { subtitle.append(entry.note) }
-        subtitle.append(entry.date)
+    private var title: String {
+        entry.product.isEmpty ? entry.category : entry.product
+    }
 
+    private var subtitle: [String] {
+        var rows: [String] = [entry.category]
+        if !entry.buyer.isEmpty { rows.append("购买人：\(entry.buyer)") }
+        rows.append(account?.displayName() ?? "现金")
+        if !entry.note.isEmpty { rows.append(entry.note) }
+        rows.append(entry.date)
+        return rows
+    }
+
+    var body: some View {
         HStack(spacing: 12) {
             Circle()
                 .fill(Color.m3SecondaryContainer)
