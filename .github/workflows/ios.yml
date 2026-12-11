@@ -34,13 +34,13 @@ jobs:
         id: archive
         continue-on-error: true
         run: |
-          set -o pipefail
+          mkdir -p build
           xcodebuild archive \
             -scheme BookkeeperM3 \
             -sdk iphoneos \
             -configuration Release \
             -archivePath build/BookkeeperM3.xcarchive \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/xcodebuild.log
+            CODE_SIGNING_ALLOWED=NO
 
       - name: Export IPA (requires signing setup, see README)
         continue-on-error: true
