@@ -1,0 +1,56 @@
+name: iOS IPA Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 16.4 (iOS 18.5 SDK)
+        run: |
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.4.app
+          elif [ -d /Applications/Xcode_16.3.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.3.app
+          else
+            sudo xcode-select -s /Applications/Xcode.app
+          fi
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Archive (unsigned compile check)
+        run: |
+          xcodebuild archive \
+            -scheme BookkeeperM3 \
+            -sdk iphoneos \
+            -configuration Release \
+            -archivePath build/BookkeeperM3.xcarchive \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Export IPA (requires signing setup, see README)
+        continue-on-error: true
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath build/BookkeeperM3.xcarchive \
+            -exportOptionsPlist ExportOptions.plist \
+            -exportPath build/ipa
+
+      - name: Upload IPA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BookkeeperM3-ipa
+          path: build/ipa/*.ipa
+          if-no-files-found: ignore
