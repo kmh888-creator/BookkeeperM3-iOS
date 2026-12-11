@@ -72,7 +72,7 @@ struct EntryRow: View {
 
         HStack(spacing: 12) {
             Circle()
-                .fill(.m3SecondaryContainer)
+                .fill(Color.m3SecondaryContainer)
                 .frame(width: 44, height: 44)
                 .overlay {
                     Image(systemName: categorySymbol(entry))
