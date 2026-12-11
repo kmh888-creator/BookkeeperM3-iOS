@@ -14,7 +14,7 @@ struct StatsView: View {
 
     var body: some View {
         List {
-            Section {
+            Section("") {
                 if expenseByCategory.isEmpty {
                     Text("暂无支出数据").foregroundColor(.secondary)
                 } else {
@@ -28,8 +28,8 @@ struct StatsView: View {
                             GeometryReader { geo in
                                 let ratio = maxTotal > 0 ? CGFloat(item.total / maxTotal) : 0
                                 ZStack(alignment: .leading) {
-                                    Capsule().fill(.m3SurfaceVariant).frame(height: 10)
-                                    Capsule().fill(.m3Primary)
+                                    Capsule().fill(Color.m3SurfaceVariant).frame(height: 10)
+                                    Capsule().fill(Color.m3Primary)
                                         .frame(width: geo.size.width * ratio, height: 10)
                                 }
                             }
