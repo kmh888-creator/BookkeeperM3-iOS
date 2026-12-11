@@ -1,4 +1,4 @@
-name: iOS IPA Build
+name: Build Unsigned IPA
 
 on:
   workflow_dispatch:
@@ -6,14 +6,17 @@ on:
     branches:
       - main
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode 16.4 (iOS 18.5 SDK)
+      - name: Select Xcode
         run: |
           if [ -d /Applications/Xcode_16.4.app ]; then
             sudo xcode-select -s /Applications/Xcode_16.4.app
@@ -30,30 +33,44 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Archive (unsigned compile check)
-        id: archive
-        continue-on-error: true
+      - name: Archive without signing
         run: |
           mkdir -p build
           xcodebuild archive \
+            -project BookkeeperM3.xcodeproj \
             -scheme BookkeeperM3 \
             -sdk iphoneos \
             -configuration Release \
             -archivePath build/BookkeeperM3.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
 
-      - name: Export IPA (requires signing setup, see README)
-        continue-on-error: true
+      - name: Package unsigned IPA
         run: |
-          xcodebuild -exportArchive \
-            -archivePath build/BookkeeperM3.xcarchive \
-            -exportOptionsPlist ExportOptions.plist \
-            -exportPath build/ipa
+          mkdir -p build/Payload
+          cp -R build/BookkeeperM3.xcarchive/Products/Applications/BookkeeperM3.app build/Payload/
+          cd build
+          zip -qry BookkeeperM3-unsigned.ipa Payload
+          ls -lh BookkeeperM3-unsigned.ipa
 
-      - name: Upload IPA
-        if: always()
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BookkeeperM3-ipa
-          path: build/ipa/*.ipa
-          if-no-files-found: ignore
+          name: BookkeeperM3-unsigned-ipa
+          path: build/BookkeeperM3-unsigned.ipa
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: 记账本 iOS 未签名 IPA v1.0.${{ github.run_number }}
+          body: |
+            Material 3 风格记账本 iOS 版（SwiftUI / iOS 18）未签名 IPA。
+
+            - 功能：记账（购买商品、购买人、账户、币种）、账单、统计、账户（银行卡 / 微信 / 支付宝 / 羊城通）
+            - 未签名，未内置任何描述文件，需用侧载工具重签后安装
+          files: build/BookkeeperM3-unsigned.ipa
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: false
