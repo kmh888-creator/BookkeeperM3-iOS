@@ -6,6 +6,10 @@ on:
     branches:
       - main
 
+permissions:
+  contents: write
+  issues: write
+
 jobs:
   build:
     runs-on: macos-15
@@ -31,13 +35,16 @@ jobs:
         run: xcodegen generate
 
       - name: Archive (unsigned compile check)
+        id: archive
+        continue-on-error: true
         run: |
+          set -o pipefail
           xcodebuild archive \
             -scheme BookkeeperM3 \
             -sdk iphoneos \
             -configuration Release \
             -archivePath build/BookkeeperM3.xcarchive \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/xcodebuild.log
 
       - name: Export IPA (requires signing setup, see README)
         continue-on-error: true
@@ -54,3 +61,20 @@ jobs:
           name: BookkeeperM3-ipa
           path: build/ipa/*.ipa
           if-no-files-found: ignore
+
+      - name: Report compile result to issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_OUTCOME: ${{ steps.archive.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          LOG=$(tail -80 build/xcodebuild.log 2>/dev/null || echo "无日志")
+          BODY="Archive 结果：${ARCHIVE_OUTCOME}
+
+运行记录：${RUN_URL}
+
+\`\`\`
+${LOG}
+\`\`\`"
+          gh issue create --title "CI 编译报告：${ARCHIVE_OUTCOME}" --body "$BODY" || echo "issue 创建失败，跳过"
