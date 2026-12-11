@@ -8,8 +8,6 @@
     <string>automatic</string>
     <key>stripSwiftSymbols</key>
     <true/>
-    <key>destination</key>
-    <string>generic/platform=iOS</string>
     <key>compileBitcode</key>
     <false/>
 </dict>
