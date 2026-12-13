@@ -22,7 +22,7 @@ struct EntryDetailView: View {
                 DetailRow(label: "币种", value: entry.currency)
                 DetailRow(
                     label: "金额",
-                    value: "\(entry.isIncome ? "+" : "-")\(sym)\(entry.amount, specifier: "%.2f")",
+                    value: "\(entry.isIncome ? "+" : "-")\(sym)\(String(format: "%.2f", entry.amount))",
                     accent: entry.isIncome
                 )
                 if !entry.note.isEmpty {
