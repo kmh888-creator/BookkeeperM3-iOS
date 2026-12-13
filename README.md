@@ -35,23 +35,20 @@ open BookkeeperM3.xcodeproj
 
 ## GitHub Actions 打包
 
-推送代码到 `main` 或在 Actions 手动触发 `iOS IPA Build`：
+推送代码到 `main` 或在 Actions 手动触发 `Build Unsigned IPA`：
 
 - Runner：`macos-15`，Xcode 16.4，iOS 18.5 SDK
-- 自动生成工程 → Archive（先做无签名编译检查）→ Export IPA
-- 构建产物在 Actions 的 `BookkeeperM3-ipa` 构件里下载
+- 自动生成工程 → 无签名 Archive → 打包 `BookkeeperM3-unsigned.ipa`
+- 构建产物在 Actions 的 `BookkeeperM3-unsigned-ipa` 构件里下载，并自动发布到 Release v2.0
 
 ## 签名说明
 
-当前 Archive 步骤用 `CODE_SIGNING_ALLOWED=NO`，目的是先在 CI 上验证编译通过；Export IPA 步骤在没有签名材料时会失败（已设 `continue-on-error`，不影响编译检查）。
+当前 IPA 为无签名包，未内置任何描述文件，需要用侧载工具重签后才能安装：
 
-要真正出可安装 IPA，按自己的流程配置：
+- 重签参考：`codesign -f -s "证书名" Payload/BookkeeperM3.app`
+- 或直接把 IPA 拖进 AltStore / Sideloadly 等工具完成签名安装
 
-1. 在仓库 Settings → Secrets 里放好开发者证书（base64）、描述文件，或配置 App Store Connect API key；
-2. Archive 步骤去掉 `CODE_SIGNING_ALLOWED=NO`，按自动/手动签名补 `DEVELOPMENT_TEAM`、`PROVISIONING_PROFILE_SPECIFIER`；
-3. `ExportOptions.plist` 里 `method`：真机开发用 `development`，TestFlight / App Store 用 `app-store`。
-
-未签名状态下 CI 只能验证编译，不能直接装到真机。
+未签名状态下 CI 只能验证编译与打包，不能直接装到真机。
 
 ## 版本
 
