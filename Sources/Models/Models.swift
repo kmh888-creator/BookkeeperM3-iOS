@@ -4,6 +4,7 @@ struct Entry: Codable, Identifiable, Equatable {
     var id: String
     var category: String
     var product: String
+    /// 旧版遗留字段，仅用于兼容历史数据，界面不再使用
     var buyer: String
     var accountId: String
     var currency: String
@@ -11,6 +12,53 @@ struct Entry: Codable, Identifiable, Equatable {
     var isIncome: Bool
     var note: String
     var date: String
+    /// 所属年月（yyyy-MM），用于按月结余与存档
+    var ym: String
+
+    init(
+        id: String,
+        category: String,
+        product: String,
+        buyer: String,
+        accountId: String,
+        currency: String,
+        amount: Double,
+        isIncome: Bool,
+        note: String,
+        date: String,
+        ym: String
+    ) {
+        self.id = id
+        self.category = category
+        self.product = product
+        self.buyer = buyer
+        self.accountId = accountId
+        self.currency = currency
+        self.amount = amount
+        self.isIncome = isIncome
+        self.note = note
+        self.date = date
+        self.ym = ym
+    }
+
+    private enum CodingKeys: CodingKey {
+        case id, category, product, buyer, accountId, currency, amount, isIncome, note, date, ym
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        category = try c.decodeIfPresent(String.self, forKey: .category) ?? ""
+        product = try c.decodeIfPresent(String.self, forKey: .product) ?? ""
+        buyer = try c.decodeIfPresent(String.self, forKey: .buyer) ?? ""
+        accountId = try c.decodeIfPresent(String.self, forKey: .accountId) ?? ""
+        currency = try c.decodeIfPresent(String.self, forKey: .currency) ?? "CNY"
+        amount = try c.decode(Double.self, forKey: .amount)
+        isIncome = try c.decode(Bool.self, forKey: .isIncome)
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        date = try c.decodeIfPresent(String.self, forKey: .date) ?? ""
+        ym = try c.decodeIfPresent(String.self, forKey: .ym) ?? AppDate.currentYm()
+    }
 }
 
 struct Account: Codable, Identifiable, Equatable {
@@ -20,6 +68,17 @@ struct Account: Codable, Identifiable, Equatable {
     var bank: String
     var last4: String
     var currency: String
+}
+
+/// 常用商品：一整套记账属性模板，记账时一键套用；支付方式在记账时再选
+struct FreqItem: Codable, Identifiable, Equatable {
+    var id: String
+    var name: String
+    var category: String
+    var currency: String
+    var amount: Double
+    var isIncome: Bool
+    var note: String
 }
 
 struct Currency: Identifiable {
@@ -66,6 +125,45 @@ enum Catalog {
 
     static func currencySymbol(_ code: String) -> String {
         currencies.first { $0.id == code }?.symbol ?? "¥"
+    }
+}
+
+enum AppDate {
+    private static let ymFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM"
+        return f
+    }()
+
+    private static let stampFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd HH:mm"
+        return f
+    }()
+
+    private static let entryFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "MM-dd HH:mm"
+        return f
+    }()
+
+    static func currentYm() -> String {
+        ymFormatter.string(from: Date())
+    }
+
+    static func entryDateString() -> String {
+        entryFormatter.string(from: Date())
+    }
+
+    static func stampString() -> String {
+        stampFormatter.string(from: Date())
+    }
+
+    /// yyyy-MM 显示为「yyyy年M月」
+    static func ymLabel(_ ym: String) -> String {
+        let parts = ym.split(separator: "-")
+        guard parts.count == 2, let month = Int(parts[1]) else { return ym }
+        return "\(parts[0])年\(month)月"
     }
 }
 
