@@ -7,11 +7,16 @@ struct EntrySheetView: View {
     @State private var isIncome = false
     @State private var amountText = ""
     @State private var product = ""
-    @State private var buyer = ""
     @State private var note = ""
     @State private var category = Catalog.expenseCategories.first!.name
     @State private var accountId = ""
     @State private var currency = "CNY"
+    @State private var selectedFreqId: String? = nil
+
+    private var selectedFreq: FreqItem? {
+        guard let id = selectedFreqId else { return nil }
+        return store.freqItems.first { $0.id == id }
+    }
 
     private var categories: [Category] {
         isIncome ? Catalog.incomeCategories : Catalog.expenseCategories
@@ -21,36 +26,60 @@ struct EntrySheetView: View {
         NavigationStack {
             Form {
                 Section {
-                    HStack {
-                        chip("支出", selected: !isIncome) {
-                            isIncome = false
-                            category = Catalog.expenseCategories.first!.name
-                        }
-                        chip("收入", selected: isIncome) {
-                            isIncome = true
-                            category = Catalog.incomeCategories.first!.name
-                        }
+                    Picker("收支", selection: $isIncome) {
+                        Text("支出").tag(false)
+                        Text("收入").tag(true)
                     }
-                    .listRowSeparator(.hidden)
+                    .pickerStyle(.segmented)
                 }
 
                 Section {
-                    TextField("金额", text: $amountText)
-                        .keyboardType(.decimalPad)
-                }
-
-                Section("分类") {
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                        ForEach(categories) { item in
-                            chip(item.name, selected: category == item.name) { category = item.name }
+                    Menu {
+                        Button("无常用商品") { applyFreq(nil) }
+                        ForEach(store.freqItems) { item in
+                            Button { applyFreq(item) } label: { Text(item.name) }
+                        }
+                    } label: {
+                        HStack {
+                            Text("常用商品").foregroundColor(.secondary)
+                            Spacer()
+                            Text(selectedFreq?.name ?? "选择常用商品")
+                                .foregroundColor(selectedFreq == nil ? .secondary : .primary)
                         }
                     }
-                    .listRowSeparator(.hidden)
                 }
 
-                Section {
-                    TextField("购买商品", text: $product)
-                    TextField("购买人", text: $buyer)
+                if selectedFreq == nil {
+                    Section {
+                        TextField("金额", text: $amountText)
+                            .keyboardType(.decimalPad)
+                    }
+
+                    Section("分类") {
+                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                            ForEach(categories) { item in
+                                chip(item.name, selected: category == item.name) { category = item.name }
+                            }
+                        }
+                        .listRowSeparator(.hidden)
+                    }
+
+                    Section {
+                        TextField(isIncome ? "项目" : "商品", text: $product)
+                    }
+
+                    Section("币种") {
+                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                            ForEach(Catalog.currencies) { c in
+                                chip("\(c.symbol) \(c.label)", selected: currency == c.id) { currency = c.id }
+                            }
+                        }
+                        .listRowSeparator(.hidden)
+                    }
+
+                    Section {
+                        TextField("备注（可选）", text: $note)
+                    }
                 }
 
                 Section("选择账户") {
@@ -75,19 +104,6 @@ struct EntrySheetView: View {
                     }
                 }
 
-                Section("币种") {
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                        ForEach(Catalog.currencies) { c in
-                            chip("\(c.symbol) \(c.label)", selected: currency == c.id) { currency = c.id }
-                        }
-                    }
-                    .listRowSeparator(.hidden)
-                }
-
-                Section {
-                    TextField("备注（可选）", text: $note)
-                }
-
                 Section {
                     Button("保存") { save() }
                         .frame(maxWidth: .infinity)
@@ -106,29 +122,35 @@ struct EntrySheetView: View {
         }
     }
 
+    private func applyFreq(_ item: FreqItem?) {
+        selectedFreqId = item?.id
+        guard let item else { return }
+        isIncome = item.isIncome
+        category = item.category
+        currency = item.currency
+        amountText = String(format: "%.2f", item.amount)
+        note = item.note
+        product = item.name
+    }
+
     private func save() {
         guard let amount = Double(amountText), amount > 0 else { return }
         let entry = Entry(
             id: UUID().uuidString,
             category: category,
             product: product.trimmed,
-            buyer: buyer.trimmed,
+            buyer: "",
             accountId: accountId,
             currency: currency,
             amount: amount,
             isIncome: isIncome,
             note: note.trimmed,
-            date: Self.dateFormatter.string(from: Date())
+            date: AppDate.entryDateString(),
+            ym: AppDate.currentYm()
         )
         store.addEntry(entry)
         dismiss()
     }
-
-    private static let dateFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "MM-dd HH:mm"
-        return f
-    }()
 
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {

@@ -4,7 +4,9 @@ struct RootView: View {
     @EnvironmentObject private var store: Store
     @State private var tab = 0
     @State private var showEntry = false
+    @State private var showFreq = false
     @State private var showAccount = false
+    @State private var editingFreq: FreqItem? = nil
 
     var body: some View {
         TabView(selection: $tab) {
@@ -28,6 +30,19 @@ struct RootView: View {
             .tag(1)
 
             NavigationStack {
+                FreqListView(editing: $editingFreq)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button { showFreq = true } label: {
+                                Image(systemName: "plus")
+                            }
+                        }
+                    }
+            }
+            .tabItem { Label("常用", systemImage: "star") }
+            .tag(2)
+
+            NavigationStack {
                 AccountsView()
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
@@ -38,13 +53,22 @@ struct RootView: View {
                     }
             }
             .tabItem { Label("账户", systemImage: "wallet.bifold") }
-            .tag(2)
+            .tag(3)
+
+            NavigationStack {
+                SettingsView()
+            }
+            .tabItem { Label("设置", systemImage: "gearshape") }
+            .tag(4)
         }
         .sheet(isPresented: $showEntry) {
             EntrySheetView()
         }
-        .sheet(isPresented: $showAccount) {
-            AccountSheetView()
+        .sheet(isPresented: $showFreq) {
+            FreqSheetView()
+        }
+        .sheet(item: $editingFreq) { item in
+            FreqSheetView(initial: item)
         }
     }
 }

@@ -2,57 +2,84 @@ import SwiftUI
 
 struct BillListView: View {
     @EnvironmentObject private var store: Store
+    @State private var showArchive = false
+    @State private var detail: Entry? = nil
 
-    private var income: Double { entries.filter { $0.isIncome }.map(\.amount).reduce(0, +) }
-    private var expense: Double { entries.filter { !$0.isIncome }.map(\.amount).reduce(0, +) }
-    private var entries: [Entry] { store.entries }
+    private var current: [Entry] {
+        store.entries.filter { $0.ym == AppDate.currentYm() }
+    }
+
+    private var income: Double { current.filter { $0.isIncome }.map(\.amount).reduce(0, +) }
+    private var expense: Double { current.filter { !$0.isIncome }.map(\.amount).reduce(0, +) }
 
     var body: some View {
         List {
             Section {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("本月结余")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                    Text("¥ \(income - expense, specifier: "%.2f")")
-                        .font(.largeTitle.bold())
-                        .foregroundColor(.m3Primary)
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text("收入").font(.caption).foregroundColor(.secondary)
-                            Text("¥ \(income, specifier: "%.2f")").foregroundColor(.pink)
-                        }
-                        Spacer()
-                        VStack(alignment: .trailing) {
-                            Text("支出").font(.caption).foregroundColor(.secondary)
-                            Text("¥ \(expense, specifier: "%.2f")").foregroundColor(.red)
-                        }
-                    }
+                Button {
+                    showArchive = true
+                } label: {
+                    SummaryCard(income: income, expense: expense)
                 }
-                .padding(8)
+                .buttonStyle(.plain)
             }
 
-            if entries.isEmpty {
-                Section {
-                    Text("还没有记录，点右上角 + 记一笔")
+            Section {
+                if current.isEmpty {
+                    Text("本月还没有记录，点右上角 + 记一笔")
                         .foregroundColor(.secondary)
                         .frame(maxWidth: .infinity, alignment: .center)
-                }
-            } else {
-                ForEach(entries) { entry in
-                    EntryRow(entry: entry)
-                        .swipeActions(edge: .trailing) {
-                            Button(role: .destructive) {
-                                store.deleteEntry(id: entry.id)
-                            } label: {
-                                Label("删除", systemImage: "trash")
+                } else {
+                    ForEach(current) { entry in
+                        EntryRow(entry: entry)
+                            .contentShape(Rectangle())
+                            .onTapGesture { detail = entry }
+                            .swipeActions(edge: .trailing) {
+                                Button(role: .destructive) {
+                                    store.deleteEntry(id: entry.id)
+                                } label: {
+                                    Label("删除", systemImage: "trash")
+                                }
                             }
-                        }
+                    }
                 }
             }
         }
         .listStyle(.insetGrouped)
         .navigationTitle("记账本")
+        .sheet(isPresented: $showArchive) {
+            ArchiveSheet()
+        }
+        .sheet(item: $detail) { item in
+            EntryDetailView(entry: item)
+        }
+    }
+}
+
+struct SummaryCard: View {
+    let income: Double
+    let expense: Double
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("本月结余")
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+            Text("¥ \(income - expense, specifier: "%.2f")")
+                .font(.largeTitle.bold())
+                .foregroundColor(.m3Primary)
+            HStack {
+                VStack(alignment: .leading) {
+                    Text("收入").font(.caption).foregroundColor(.secondary)
+                    Text("¥ \(income, specifier: "%.2f")").foregroundColor(.pink)
+                }
+                Spacer()
+                VStack(alignment: .trailing) {
+                    Text("支出").font(.caption).foregroundColor(.secondary)
+                    Text("¥ \(expense, specifier: "%.2f")").foregroundColor(.red)
+                }
+            }
+        }
+        .padding(8)
     }
 }
 
@@ -68,7 +95,6 @@ struct EntryRow: View {
 
     private var subtitle: [String] {
         var rows: [String] = [entry.category]
-        if !entry.buyer.isEmpty { rows.append("购买人：\(entry.buyer)") }
         rows.append(account?.displayName() ?? "现金")
         if !entry.note.isEmpty { rows.append(entry.note) }
         rows.append(entry.date)
