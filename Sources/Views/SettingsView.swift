@@ -74,7 +74,7 @@ struct SettingsView: View {
         switch result {
         case .success(let urls):
             guard let url = urls.first else { return }
-            url.startAccessingSecurityScopedResource()
+            _ = url.startAccessingSecurityScopedResource()
             defer { url.stopAccessingSecurityScopedResource() }
             if let data = try? Data(contentsOf: url) {
                 try? store.importArchive(data: data)

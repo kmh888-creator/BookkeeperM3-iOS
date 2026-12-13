@@ -13,24 +13,22 @@ struct EntryDetailView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    DetailRow(
-                        label: entry.isIncome ? "项目" : "商品",
-                        value: entry.product.isEmpty ? "—" : entry.product
-                    )
-                    DetailRow(label: "分类", value: entry.category)
-                    DetailRowAccount(label: "支付方式", account: account)
-                    DetailRow(label: "币种", value: entry.currency)
-                    DetailRow(
-                        label: "金额",
-                        value: "\(entry.isIncome ? "+" : "-")\(sym)\(entry.amount, specifier: "%.2f")",
-                        accent: entry.isIncome
-                    )
-                    if !entry.note.isEmpty {
-                        DetailRow(label: "备注", value: entry.note)
-                    }
-                    DetailRow(label: "时间", value: entry.date)
+                DetailRow(
+                    label: entry.isIncome ? "项目" : "商品",
+                    value: entry.product.isEmpty ? "—" : entry.product
+                )
+                DetailRow(label: "分类", value: entry.category)
+                DetailRowAccount(label: "支付方式", account: account)
+                DetailRow(label: "币种", value: entry.currency)
+                DetailRow(
+                    label: "金额",
+                    value: "\(entry.isIncome ? "+" : "-")\(sym)\(entry.amount, specifier: "%.2f")",
+                    accent: entry.isIncome
+                )
+                if !entry.note.isEmpty {
+                    DetailRow(label: "备注", value: entry.note)
                 }
+                DetailRow(label: "时间", value: entry.date)
             }
             .listStyle(.insetGrouped)
             .navigationTitle(entry.isIncome ? "收入明细" : "支出明细")
