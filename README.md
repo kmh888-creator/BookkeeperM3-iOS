@@ -39,7 +39,7 @@ open BookkeeperM3.xcodeproj
 
 - Runner：`macos-15`，Xcode 16.4，iOS 18.5 SDK
 - 自动生成工程 → 无签名 Archive → 打包 `BookkeeperM3-unsigned.ipa`
-- 构建产物在 Actions 的 `BookkeeperM3-unsigned-ipa` 构件里下载，并自动发布到 Release v2.0
+- 构建产物在 Actions 的 `BookkeeperM3-unsigned-ipa` 构件里下载，并自动发布到 Release v2.1
 
 ## 签名说明
 
@@ -56,3 +56,4 @@ open BookkeeperM3.xcodeproj
 |---|---|
 | v1.0.x | 初版：账单、统计、账户、记账（含购买人，已在 v2 移除） |
 | v2.0 | 常用商品模板、条目详情与支付方式图标、归档导入导出、按月结余与只读存档、设置归档与关于；移除购买人字段 |
+| v2.1 | 收支切换改为 iOS 18 胶囊滑块样式；修复列表、结余卡片与统计占比条比例 |
