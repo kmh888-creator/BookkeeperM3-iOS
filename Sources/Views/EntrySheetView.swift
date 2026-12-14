@@ -26,11 +26,8 @@ struct EntrySheetView: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("收支", selection: $isIncome) {
-                        Text("支出").tag(false)
-                        Text("收入").tag(true)
-                    }
-                    .pickerStyle(.segmented)
+                    CapsuleSegmentedPicker(selection: $isIncome, falseTitle: "支出", trueTitle: "收入")
+                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                 }
 
                 Section {

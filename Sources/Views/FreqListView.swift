@@ -50,15 +50,17 @@ private struct FreqRow: View {
                         .foregroundColor(.m3OnSecondaryContainer)
                 }
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.name).font(.headline)
+                Text(item.name).font(.headline).lineLimit(1)
                 Text("\(item.category) · \(Catalog.currencySymbol(item.currency))\(item.amount, specifier: "%.2f")")
                     .font(.caption)
                     .foregroundColor(.secondary)
+                    .lineLimit(1)
             }
             Spacer()
             Text("\(item.isIncome ? "+" : "-")\(Catalog.currencySymbol(item.currency))\(item.amount, specifier: "%.2f")")
                 .font(.headline)
                 .foregroundColor(item.isIncome ? .pink : .primary)
+                .lineLimit(1)
         }
         .padding(.vertical, 4)
     }

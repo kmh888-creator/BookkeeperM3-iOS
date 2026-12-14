@@ -21,21 +21,20 @@ struct StatsView: View {
                     Text("暂无支出数据").foregroundColor(.secondary)
                 } else {
                     ForEach(Array(expenseByCategory.enumerated()), id: \.offset) { _, item in
+                        let ratio = maxTotal > 0 ? CGFloat(item.total / maxTotal) : 0
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
-                                Text(item.name)
+                                Text(item.name).lineLimit(1)
                                 Spacer()
                                 Text("\(Catalog.currencySymbol(item.currency)) \(item.total, specifier: "%.2f")")
+                                    .lineLimit(1)
                             }
-                            GeometryReader { geo in
-                                let ratio = maxTotal > 0 ? CGFloat(item.total / maxTotal) : 0
-                                ZStack(alignment: .leading) {
-                                    Capsule().fill(Color.m3SurfaceVariant).frame(height: 10)
-                                    Capsule().fill(Color.m3Primary)
-                                        .frame(width: geo.size.width * ratio, height: 10)
-                                }
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Color.m3SurfaceVariant).frame(height: 10)
+                                Capsule().fill(Color.m3Primary)
+                                    .frame(height: 10)
+                                    .scaleEffect(x: max(0, ratio), y: 1, anchor: .leading)
                             }
-                            .frame(height: 10)
                         }
                         .padding(.vertical, 4)
                     }

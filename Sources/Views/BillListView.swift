@@ -60,12 +60,12 @@ struct SummaryCard: View {
     let expense: Double
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             Text("本月结余")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
             Text("¥ \(income - expense, specifier: "%.2f")")
-                .font(.largeTitle.bold())
+                .font(.title2.bold())
                 .foregroundColor(.m3Primary)
             HStack {
                 VStack(alignment: .leading) {
@@ -79,7 +79,7 @@ struct SummaryCard: View {
                 }
             }
         }
-        .padding(8)
+        .padding(12)
     }
 }
 
@@ -111,15 +111,17 @@ struct EntryRow: View {
                         .foregroundColor(.m3OnSecondaryContainer)
                 }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
+                Text(title).font(.headline).lineLimit(1)
                 Text(subtitle.joined(separator: " · "))
                     .font(.caption)
                     .foregroundColor(.secondary)
+                    .lineLimit(1)
             }
             Spacer()
             Text("\(entry.isIncome ? "+" : "-")\(Catalog.currencySymbol(entry.currency))\(entry.amount, specifier: "%.2f")")
                 .font(.headline)
                 .foregroundColor(entry.isIncome ? .pink : .primary)
+                .lineLimit(1)
         }
         .padding(.vertical, 4)
     }
