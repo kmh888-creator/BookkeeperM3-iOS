@@ -38,6 +38,30 @@ jobs:
           printf '%s' '{"images":[{"filename":"AppIcon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > Sources/Assets.xcassets/AppIcon.appiconset/Contents.json
           ls -lh Sources/Assets.xcassets/AppIcon.appiconset/
 
+      - name: Generate brand icon imagesets
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, subprocess
+
+          root = "Sources/Assets.xcassets"
+          for path in sorted(glob.glob("BrandIcons/*.png")):
+              name = os.path.basename(path)[:-len(".png")]
+              imageset = os.path.join(root, name + ".imageset")
+              os.makedirs(imageset, exist_ok=True)
+              images = []
+              for scale, size in (("1x", 26), ("2x", 52), ("3x", 78)):
+                  filename = name + ("" if scale == "1x" else "@" + scale) + ".png"
+                  subprocess.run(
+                      ["sips", "-Z", str(size), path, "--out", os.path.join(imageset, filename)],
+                      check=True, capture_output=True,
+                  )
+                  images.append({"filename": filename, "idiom": "universal", "scale": scale})
+              with open(os.path.join(imageset, "Contents.json"), "w") as fh:
+                  json.dump({"images": images, "info": {"author": "xcode", "version": 1}}, fh, indent=2)
+              print("generated", imageset)
+          PY
+          ls -R Sources/Assets.xcassets | head -40
+
       - name: Generate Xcode project
         run: xcodegen generate
 
@@ -72,13 +96,12 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.3
-          name: 记账本 iOS v2.3（未签名 IPA）
+          tag_name: v2.4
+          name: 记账本 iOS v2.4（未签名 IPA）
           body: |
             Material 3 风格记账本 iOS 版（SwiftUI / iOS 18）未签名 IPA。
 
-            - 账户新增境外钱包：PayPal、Venmo、Cash App、Wise
-            - 账户另含微信零钱、支付宝余额、数字人民币钱包、羊城通
+            - 账户图标改为官方品牌图形：微信零钱、支付宝余额、数字人民币钱包、羊城通、PayPal、Venmo、Cash App、Wise
             - 常用商品模板、条目只读详情、归档导出/导入、按月结余与只读存档
             - 设置页：归档导入导出、关于（版本号 + GitHub 仓库）
             - 本版本不含个性化配色与风格切换
