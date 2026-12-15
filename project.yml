@@ -11,6 +11,13 @@ targets:
       - Sources
     info:
       path: Sources/Info.plist
+      properties:
+        CFBundleDisplayName: 记账本
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
     settings:
       SWIFT_VERSION: "5.0"
       PRODUCT_BUNDLE_IDENTIFIER: com.m3.bookkeeper
