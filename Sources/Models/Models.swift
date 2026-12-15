@@ -64,7 +64,7 @@ struct Entry: Codable, Identifiable, Equatable {
 struct Account: Codable, Identifiable, Equatable {
     var id: String
     var name: String
-    var type: String      // bank / wechat / alipay / digitalrmb / yangchengtong
+    var type: String      // bank / wechat / alipay / digitalrmb / yangchengtong / paypal / venmo / cashapp / wise
     var bank: String
     var last4: String
     var currency: String
@@ -180,6 +180,14 @@ extension Account {
             return name.isEmpty ? "数字人民币" : name
         case "yangchengtong":
             return name.isEmpty ? "羊城通" : name
+        case "paypal":
+            return name.isEmpty ? "PayPal 余额" : name
+        case "venmo":
+            return name.isEmpty ? "Venmo" : name
+        case "cashapp":
+            return name.isEmpty ? "Cash App" : name
+        case "wise":
+            return name.isEmpty ? "Wise" : name
         default:
             return name
         }
@@ -191,6 +199,10 @@ extension Account {
         case "alipay": return "creditcard"
         case "digitalrmb": return "yensign.circle"
         case "yangchengtong": return "bus"
+        case "paypal": return "creditcard"
+        case "venmo": return "dollarsign.circle"
+        case "cashapp": return "banknote"
+        case "wise": return "arrow.left.arrow.right.circle"
         default: return "wallet.bifold"
         }
     }

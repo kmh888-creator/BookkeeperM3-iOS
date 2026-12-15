@@ -72,12 +72,13 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.2
-          name: 记账本 iOS v2.2（未签名 IPA）
+          tag_name: v2.3
+          name: 记账本 iOS v2.3（未签名 IPA）
           body: |
             Material 3 风格记账本 iOS 版（SwiftUI / iOS 18）未签名 IPA。
 
-            - 账户新增主流钱包类型：微信零钱、支付宝余额、数字人民币钱包
+            - 账户新增境外钱包：PayPal、Venmo、Cash App、Wise
+            - 账户另含微信零钱、支付宝余额、数字人民币钱包、羊城通
             - 常用商品模板、条目只读详情、归档导出/导入、按月结余与只读存档
             - 设置页：归档导入导出、关于（版本号 + GitHub 仓库）
             - 本版本不含个性化配色与风格切换

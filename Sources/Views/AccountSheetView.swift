@@ -11,7 +11,8 @@ struct AccountSheetView: View {
 
     private let accountTypes: [(code: String, label: String)] = [
         ("bank", "银行卡"), ("wechat", "微信零钱"), ("alipay", "支付宝余额"),
-        ("digitalrmb", "数字人民币"), ("yangchengtong", "羊城通")
+        ("digitalrmb", "数字人民币"), ("yangchengtong", "羊城通"),
+        ("paypal", "PayPal"), ("venmo", "Venmo"), ("cashapp", "Cash App"), ("wise", "Wise")
     ]
 
     var body: some View {
@@ -66,6 +67,10 @@ struct AccountSheetView: View {
         case "alipay": return "支付宝余额名称"
         case "digitalrmb": return "数字人民币钱包名称"
         case "yangchengtong": return "羊城通卡名"
+        case "paypal": return "PayPal 账户名"
+        case "venmo": return "Venmo 账户名"
+        case "cashapp": return "Cash App 账户名"
+        case "wise": return "Wise 账户名"
         default: return "账户名"
         }
     }
