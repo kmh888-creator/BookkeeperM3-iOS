@@ -88,7 +88,7 @@ struct EntrySheetView: View {
                                 accountId = acc.id
                             } label: {
                                 HStack {
-                                    Image(systemName: acc.sfSymbol())
+                                    AccountIcon(account: acc, size: 22)
                                     Text(acc.displayName())
                                     Spacer()
                                     if accountId == acc.id {
