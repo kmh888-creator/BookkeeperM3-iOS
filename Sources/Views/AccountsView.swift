@@ -15,8 +15,7 @@ struct AccountsView: View {
                             .fill(Color.m3SecondaryContainer)
                             .frame(width: 44, height: 44)
                             .overlay {
-                                Image(systemName: account.sfSymbol())
-                                    .foregroundColor(.m3OnSecondaryContainer)
+                                AccountIcon(account: account, size: 26)
                             }
                         VStack(alignment: .leading) {
                             Text(account.displayName()).font(.headline)

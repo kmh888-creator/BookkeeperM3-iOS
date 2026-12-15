@@ -81,8 +81,7 @@ private struct DetailRowAccount: View {
                 .foregroundColor(.secondary)
             Spacer()
             HStack(spacing: 8) {
-                Image(systemName: account?.sfSymbol() ?? "wallet.bifold")
-                    .foregroundColor(.secondary)
+                AccountIcon(account: account, size: 20)
                 Text(account?.displayName() ?? "现金")
                     .font(.body)
                     .fontWeight(.medium)
