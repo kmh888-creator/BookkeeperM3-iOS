@@ -10,7 +10,8 @@ struct AccountSheetView: View {
     @State private var name = ""
 
     private let accountTypes: [(code: String, label: String)] = [
-        ("bank", "银行卡"), ("wechat", "微信"), ("alipay", "支付宝"), ("yangchengtong", "羊城通")
+        ("bank", "银行卡"), ("wechat", "微信零钱"), ("alipay", "支付宝余额"),
+        ("digitalrmb", "数字人民币"), ("yangchengtong", "羊城通")
     ]
 
     var body: some View {
@@ -61,8 +62,9 @@ struct AccountSheetView: View {
 
     private func fieldLabel() -> String {
         switch type {
-        case "wechat": return "微信账户名"
-        case "alipay": return "支付宝账户名"
+        case "wechat": return "微信零钱名称"
+        case "alipay": return "支付宝余额名称"
+        case "digitalrmb": return "数字人民币钱包名称"
         case "yangchengtong": return "羊城通卡名"
         default: return "账户名"
         }
